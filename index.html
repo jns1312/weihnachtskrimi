@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12352c">
+<title>Wer war's? Der Weihnachtskrimi</title>
+<style>
+:root{--nacht:#12352c;--tanne:#1d4a3d;--linie:#3b6a5b;--papier:#f6ecd6;--tinte:#26221c;--leise:#6b604f;--siegel:#b3261e;--siegel2:#8a1812;--gold:#efc365;--hell:#f3efe3;--serif:ui-serif,"New York",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--nacht);color:var(--hell);font:17px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh;min-height:100dvh}
+main{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:40px}h2{font-size:27px}h3{font-size:20px}
+p{margin:10px 0}
+.stapel{display:grid;gap:14px;margin-top:18px}
+.leise{color:#b9cfc4;font-size:15px}
+button{font:600 17px/1.25 system-ui,-apple-system,sans-serif;min-height:50px;padding:12px 18px;border-radius:12px;border:1px solid var(--linie);background:var(--tanne);color:var(--hell);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.haupt{background:var(--gold);color:#2b2108;border-color:var(--gold);width:100%}
+button.text{background:none;border:0;color:#cfe0d7;text-decoration:underline;text-underline-offset:3px;padding:8px;min-height:44px}
+input{font:17px system-ui,-apple-system,sans-serif;width:100%;min-width:0;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--linie);background:#0d2922;color:var(--hell)}
+.zeile{display:flex;gap:8px}.zeile button{flex:none;width:50px;padding:0}
+.papier{background:var(--papier);color:var(--tinte);border-radius:6px;padding:20px 18px;overflow-wrap:anywhere}
+.papier .leise{color:var(--leise)}
+.papier dl{margin:14px 0 0;display:grid;gap:12px}
+.papier dt{font-size:14px;color:var(--leise)}.papier dd{margin:0}
+.papier b.rot{color:var(--siegel)}
+.umschlag{width:100%;border:0;background:var(--papier);color:var(--tinte);border-radius:6px;padding:26px 18px;display:grid;justify-items:center;gap:12px}
+.siegel{width:76px;height:76px;border-radius:50%;background:var(--siegel);box-shadow:inset 0 0 0 7px var(--siegel2);display:grid;place-items:center;font:700 34px var(--serif);color:var(--papier)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button[aria-pressed=true]{background:var(--hell);color:var(--nacht);border-color:var(--hell)}
+.partie{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--linie);padding:8px 0}
+.partie button{width:50px;padding:0}.partie strong{font:700 21px var(--serif)}
+.partie div{text-align:center}.partie span{display:block;font-size:14px;color:#b9cfc4}
+.hinweis{border-left:4px solid var(--gold);padding:2px 0 2px 14px}
+.hinweis.alt{border-color:var(--linie);color:#b9cfc4}
+.hinweis p{margin:4px 0}
+.namen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.namen button{overflow-wrap:anywhere}
+.wort{font:700 34px/1.15 var(--serif);margin:8px 0}
+.fehler{color:#ffc9b8;min-height:1.5em;margin:0}
+.fuss{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:26px}
+details{border-top:1px solid var(--linie);padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+details li{margin:6px 0}ol,ul{padding-left:22px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Für das Spiel muss JavaScript eingeschaltet sein.</noscript>
+<script>
+"use strict";
+/* ---------- Inhalte ---------- */
+const FAELLE=[
+ ["Die Gans ist weg","Eben stand sie noch goldbraun auf dem Tisch. Jetzt liegt da nur noch ein Rosmarinzweig und ein Zettel: „War lecker.“","Die Gans sollte in die Freiheit entlassen werden. Dass sie schon gebraten war, fiel erst am Waldrand auf."],
+ ["Der Stern ist geklaut","Der Stern von der Baumspitze fehlt. An seiner Stelle steckt eine halbe Salatgurke.","Der Stern hängt jetzt am Rückspiegel. Er sollte das Navi ersetzen."],
+ ["Wer hat alle Geschenke geöffnet?","Jedes Geschenk wurde heimlich geöffnet und mit Alufolie wieder eingepackt. Schlecht.","Es war die Suche nach dem Kassenbon. Alles sollte gegen Raclette-Käse umgetauscht werden."],
+ ["Der Plätzchen-Raub","42 Plätzchen sind verschwunden. Nur die mit Rosinen wurden zurückgelassen.","Die Plätzchen dienten als Bestechung für das Christkind. Es hat nicht angebissen."],
+ ["Anschlag auf den Kartoffelsalat","Jemand hat den Kartoffelsalat durch Vanillepudding mit Gurken ersetzt. Zwei Menschen haben schon probiert.","Es ging um Rache. Letztes Jahr gab es nämlich keinen Nachschlag."],
+ ["Der Weihnachtsmann ist gefesselt","Der Weihnachtsmann sitzt im Schuppen, eingewickelt in 30 Meter Lichterkette. Er blinkt.","Er wollte wieder nur Socken bringen. Irgendwann reicht es."],
+ ["Der Baum steht kopf","Der Christbaum hängt verkehrt herum an der Decke. Niemand will etwas gehört haben.","So nadelt er nach oben. Das war wirklich der ganze Plan."],
+ ["Wer hat das Festessen auf Zero umgestellt?","Zero-Gans, Zero-Klöße, Zero-Soße. Auf dem Teller liegt: nichts. Daneben steht eine angebrochene Dose Proteinpulver.","Es war ein Trainingsplan fürs Christkind. Es soll dieses Jahr alle Geschenke in einem Gang tragen."],
+ ["Die Wickeltasche ist verschwunden","Windeln, Schnuller, Ersatzstrampler: alles weg. Zum ersten Mal hat wirklich jemand an alles gedacht, und dann das.","Die Tasche war so perfekt gepackt, dass sie ins Museum sollte."],
+ ["Die Krippe wurde entführt","Alle Krippenfiguren sind weg. Der Esel hat eine Lösegeldforderung hinterlassen: drei Dominosteine.","Die Figuren wurden für ein Fußballturnier gebraucht. Ochs und Esel stehen im Finale."]
+];
+const ROLLEN=[
+ ["Oberhaupt der Lametta-Mafia","Du flüsterst wichtige Sätze und schaust dich vorher um."],
+ ["Undercover-Elf vom Nordpol","Du sprichst ab und zu in deinen Ärmel, als wäre dort ein Funkgerät."],
+ ["Adel aus dem Hause Spekulatius","Du redest alle mit „mein Bester“ oder „meine Beste“ an."],
+ ["Fachkraft für Gänsepsychologie","Du fragst ständig: „Und was macht das mit dir?“"],
+ ["Weltmeister im Geschenke-Schütteln","Du schüttelst jeden Gegenstand, bevor du ihn benutzt."],
+ ["Rentier außer Dienst","Du schnaubst, wenn dir etwas nicht passt."],
+ ["Influencer für Christbaumkugeln","Du kommentierst alles für deine Follower."],
+ ["Gefeuerter Schlittenpilot","Du machst Durchsagen wie im Flugzeug."],
+ ["Wahrsager mit Glühbirne statt Kugel","Du behauptest bei allem: „Das habe ich kommen sehen.“"],
+ ["Anwalt des Grinch","Du rufst regelmäßig: „Einspruch!“"],
+ ["Star der Blockflöten-Szene","Du summst dramatisch, wenn jemand beschuldigt wird."],
+ ["Fitness-Coach der Rentiere","Du lobst alle für ihre Leistung und empfiehlst zu allem mehr Protein."],
+ ["Coolste Socke am Nordpol","Dich bringt nichts aus der Ruhe. Du nickst nur langsam."],
+ ["Geprüfter Fachwirt für Schlittenverkehr","Du sagst oft: „Das kommt in der Prüfung dran.“"],
+ ["Vergesslichster Wichtel der Werkstatt","Du suchst ständig etwas, das du in der Hand hältst."],
+ ["Kontrolleur vom Plätzchen-TÜV","Du bewertest alles mit Schulnoten."]
+];
+const MISSIONEN=[
+ "Bring jemanden dazu, „Genau!“ zu sagen.", "Bring jemanden dazu, „Marzipan“ zu sagen.","Bring jemanden dazu, aufzustehen.","Stoße mit drei verschiedenen Leuten an.",
+ "Bring jemanden dazu, ein Weihnachtslied zu summen.","Bau das Wort „Pinguin“ unauffällig in einen Satz ein.",
+ "Bring jemanden dazu, dir etwas zu essen oder zu trinken zu reichen.","Mach jemandem ein völlig übertriebenes Kompliment.",
+ "Bring jemanden dazu, „Ich war es nicht“ zu sagen.","Gähne so, dass jemand mitgähnt.","Bring jemanden dazu, seine Socken zu zeigen.",
+ "Zwinkere jemandem zu, ohne dass jemand nachfragt.","Bau das Wort „Gurkenwasser“ unauffällig in einen Satz ein."
+];
+const VERHOER=[
+ "Was hast du als Erstes gedacht, als du den Tatort gesehen hast?","Warum schaust du so? Erkläre deinen Gesichtsausdruck.",
+ "Mach vor, wie du heute durch die Wohnung geschlichen bist.","Welches Tier könnte dein Alibi bestätigen, und was würde es sagen?",
+ "Wem hier traust du am wenigsten, und warum?","Beschreibe deinen Tag in genau fünf Wörtern.",
+ "Wie hättest du die Tat begangen? Rein theoretisch natürlich.","Schau der Person links von dir 10 Sekunden in die Augen, ohne zu lachen.",
+ "Überzeuge alle mit einem gereimten Satz von deiner Unschuld.","Was findet die Polizei, wenn sie jetzt deine Taschen durchsucht?",
+ "Stell pantomimisch dar, wo du zur Tatzeit warst.","Was wäre dein Ganovenname?","Wen würdest du als Komplizen nehmen?",
+ "Halte ein kurzes Plädoyer für die Person rechts von dir."
+];
+const SPUREN={
+ ort:{werte:["in der Küche","im Keller","auf dem Balkon","in der Badewanne","hinter dem Christbaum","in der Garage","unter dem Esstisch"],
+  ich:v=>`Zur Tatzeit warst du ${v}.`,sah:(n,v)=>`${n} war zur Tatzeit ${v}.`,
+  spur:v=>`Fußspuren verraten: Die gesuchte Person war zur Tatzeit ${v}.`,frage:v=>`Wer war ${v}?`},
+ fleck:{werte:["Proteinpulver","Glitzer","Puderzucker","Bratensoße","Kerzenwachs","Tannenharz","Schokolade","Babybrei"],
+  ich:v=>`An deinen Händen klebt ${v}.`,sah:(n,v)=>`An den Händen von ${n} klebte ${v}.`,
+  spur:v=>`Am Tatort klebt überall ${v}.`,frage:v=>`An wessen Händen klebt ${v}?`},
+ kleid:{werte:["eine Bommelmütze","einen Rentierpulli","Elfenschuhe","einen Lametta-Schal","einen Bademantel","Skihandschuhe","eine Taucherbrille"],
+  ich:v=>`Du trägst ${v}.`,sah:(n,v)=>`${n} trug ${v}.`,
+  spur:v=>`Der Nachbar hat eine verdächtige Gestalt gesehen. Sie trug ${v}.`,frage:v=>`Wer trägt ${v}?`}
+};
+const WOERTER=[
+ ["Essen","Raclette"],["Essen","Lebkuchen"],["Essen","Kartoffelsalat"],["Essen","Pizza"],["Essen","Spaghetti"],["Essen","Döner"],["Essen","Zuckerwatte"],["Essen","Pommes"],
+ ["Weihnachten","Christbaumkugel"],["Weihnachten","Adventskalender"],["Weihnachten","Schneemann"],["Weihnachten","Rentier"],["Weihnachten","Geschenkpapier"],["Weihnachten","Wunschzettel"],["Weihnachten","Lichterkette"],["Weihnachten","Krippe"],
+ ["Tier","Pinguin"],["Tier","Giraffe"],["Tier","Faultier"],["Tier","Igel"],["Tier","Wal"],["Tier","Papagei"],["Tier","Waschbär"],["Tier","Känguru"],
+ ["Ort","Flughafen"],["Ort","Freibad"],["Ort","Zahnarztpraxis"],["Ort","Kino"],["Ort","Supermarkt"],["Ort","Fitnessstudio"],["Ort","Campingplatz"],["Ort","Freizeitpark"],
+ ["Gegenstand","Regenschirm"],["Gegenstand","Staubsauger"],["Gegenstand","Fernbedienung"],["Gegenstand","Klobürste"],["Gegenstand","Luftmatratze"],["Gegenstand","Wecker"],["Gegenstand","Trampolin"],["Gegenstand","Zahnbürste"],
+ ["Beruf","Feuerwehr"],["Beruf","Friseur"],["Beruf","Pilot"],["Beruf","Zauberer"],["Beruf","Lehrer"],["Beruf","Bademeister"],["Beruf","Koch"],["Beruf","Schiedsrichter"]
+];
+/* ---------- Zufall: gleicher Code ergibt auf jedem Handy dasselbe ---------- */
+function zufall(text){
+ let h=2166136261;for(const c of text){h^=c.codePointAt(0);h=Math.imul(h,16777619)}
+ return()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
+function mische(liste,r){const a=liste.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ziehe=(liste,code,nr)=>mische(liste,zufall(code))[nr%liste.length];
+
+function krimi(code,namen,nr){
+ const n=namen.length,r=zufall(code+"|krimi|"+nr),taeter=Math.floor(r()*n);
+ const kat=mische(Object.keys(SPUREN),r),werte={};
+ kat.forEach(k=>werte[k]=mische(SPUREN[k].werte,r).slice(0,3));
+ let hat;
+ /* Jede Spur passt auf mehrere, aber nur auf den Täter passen alle drei. */
+ for(;;){
+  hat=namen.map(()=>Object.fromEntries(kat.map(k=>[k,werte[k][Math.floor(r()*3)]])));
+  const passt=(i,k)=>hat[i][k]===hat[taeter][k];
+  const treffer=hat.map((_,i)=>kat.filter(k=>passt(i,k)).length);
+  const proSpur=kat.map(k=>hat.filter((_,i)=>passt(i,k)).length);
+  if(treffer.every((t,i)=>i===taeter||t<3)&&treffer.some((t,i)=>i!==taeter&&t===2)&&proSpur.every(z=>z>=2&&z<n))break;
+ }
+ const kreis=mische(namen.map((_,i)=>i),r),sah=namen.map(()=>[]);
+ kreis.forEach((wer,i)=>{
+  const ks=mische(kat,r);
+  sah[kreis[(i+n-1)%n]][0]={wen:wer,k:ks[0]};
+  sah[kreis[(i+n-2)%n]][1]={wen:wer,k:ks[1]};
+ });
+ const rollen=mische(ROLLEN,r),miss=mische(MISSIONEN,r),fragen=mische(VERHOER,r),dran=mische(namen.map((_,i)=>i),r);
+ return{fall:ziehe(FAELLE,code+"|fall",nr-1),taeter,kat,hat,sah,rollen,miss,fragen,dran};
+}
+function schwindel(code,namen,nr){
+ const r=zufall(code+"|schwindel|"+nr);
+ return{wort:ziehe(WOERTER,code+"|wort",nr-1),wer:Math.floor(r()*namen.length),start:Math.floor(r()*namen.length)};
+}
+/* ---------- Link und Speicher ---------- */
+function packe(d){
+ const b=new TextEncoder().encode(JSON.stringify(d));
+ return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")+"0";
+}
+function entpacke(s){
+ try{
+  const t=atob(s.slice(0,-1).replace(/-/g,"+").replace(/_/g,"/"));
+  const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(t,c=>c.charCodeAt(0))));
+  if(typeof d.c==="string"&&Array.isArray(d.n)&&d.n.length>=4&&d.n.length<=8&&d.n.every(x=>typeof x==="string"&&x))return d;
+ }catch(e){}
+ return null;
+}
+const lies=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const merke=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* ---------- Oberfläche ---------- */
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let runde=null,z=null,offen=false,sicher=false,entwurf=["","","",""],setup=false,meldung="";
+
+function laden(){
+ const m=location.hash.match(/^#g=([\w-]+)/);
+ runde=m?entpacke(m[1]):null;offen=sicher=false;meldung=m&&!runde?"Der Link ist unvollständig. Bitte noch mal aus der Nachricht öffnen.":"";
+ if(runde){z=Object.assign({ich:null,spiel:"krimi",k:1,ks:0,s:1,ss:0},lies("wk-"+m[1]));setup=false}
+ else setup=true;
+ zeichne();
+}
+function speichern(){merke("wk-"+packe(runde),z)}
+function zeichne(){app.innerHTML=setup?vStart():z.ich===null?vName():vSpiel()}
+
+function vStart(){return `
+ <h1>Wer war's?</h1><p>Der Weihnachtskrimi für 4 bis 8 Leute. Jeder spielt auf dem eigenen Handy.</p>
+ <form class="stapel" id="form"><h3>Wer spielt mit?</h3>
+ ${entwurf.map((n,i)=>`<div class="zeile"><input data-i="${i}" value="${esc(n)}" maxlength="14" autocomplete="off" aria-label="Name ${i+1}" placeholder="Name ${i+1}">${entwurf.length>4?`<button type="button" data-a="weg" data-v="${i}" aria-label="Name ${i+1} entfernen">✕</button>`:""}</div>`).join("")}
+ ${entwurf.length<8?`<button type="button" data-a="plus">Noch jemand</button>`:""}
+ <p class="fehler" role="alert">${esc(meldung)}</p>
+ <button class="haupt">Runde erstellen</button></form>
+ <p class="leise">Die Namen stehen nur in eurem Link. Sie werden nirgends hochgeladen.</p>`}
+
+function vName(){return `
+ <h2>Wer bist du?</h2><p>Tippe auf deinen eigenen Namen. Schummeln gibt schlechte Geschenke.</p>
+ <div class="namen stapel">${runde.n.map((n,i)=>`<button data-a="ich" data-v="${i}">${esc(n)}</button>`).join("")}</div>
+ <div class="fuss"><button class="text" data-a="teilen">Link an alle schicken</button><button class="text" data-a="neu">Namen ändern</button></div>
+ <p class="fehler" role="status">${esc(meldung)}</p>`}
+
+function vSpiel(){
+ const kr=z.spiel==="krimi";
+ return `<div class="tabs"><button data-a="spiel" data-v="krimi" aria-pressed="${kr}">Krimi</button><button data-a="spiel" data-v="schwindel" aria-pressed="${!kr}">Schwindler</button></div>
+ <div class="stapel"><div class="partie"><button data-a="partie" data-v="-1" aria-label="Vorige Partie" ${(kr?z.k:z.s)<2?"disabled":""}>−</button><div><strong>Partie ${kr?z.k:z.s}</strong><span>Muss bei allen gleich sein</span></div><button data-a="partie" data-v="1" aria-label="Nächste Partie">+</button></div>
+ ${kr?vKrimi():vSchwindel()}</div>
+ <p class="fehler" role="status">${esc(meldung)}</p>
+ <div class="fuss"><button class="text" data-a="wechsel">Ich bin nicht ${esc(runde.n[z.ich])}</button><button class="text" data-a="teilen">Link teilen</button><button class="text" data-a="neu">Namen ändern</button></div>`}
+
+function karte(inhalt){return offen
+ ?`<section class="papier">${inhalt}<p><button data-a="karte" style="width:100%">Karte verdecken</button></p></section>`
+ :`<button class="umschlag" data-a="karte"><span class="siegel" aria-hidden="true">?</span><strong>Geheime Karte für ${esc(runde.n[z.ich])}</strong><span class="leise">Antippen, wenn niemand schaut</span></button>`}
+function weiter(text,warn){return warn&&sicher
+ ?`<button class="haupt" data-a="weiter">Ja, alle sind so weit</button>`
+ :`<button class="haupt" data-a="${warn?"sicher":"weiter"}">${text}</button>`}
+
+function vKrimi(){
+ const g=krimi(runde.c,runde.n,z.k),i=z.ich,st=z.ks,T=i===g.taeter,N=runde.n;
+ const beob=o=>esc(SPUREN[o.k].sah(N[o.wen],g.hat[o.wen][o.k]));
+ if(st>4)return `<section class="papier"><p class="leise">Schuldig im Sinne der Anklage</p><p class="wort">${esc(N[g.taeter])}</p><p>${g.fall[2]}</p>
+  <dl><div><dt>Verräterische Spuren</dt><dd>${g.kat.map(k=>esc(SPUREN[k].sah(N[g.taeter],g.hat[g.taeter][k]))).join("<br>")}</dd></div>
+  <div><dt>Punkte</dt><dd>Richtig gezeigt: 1 Punkt.<br>Täter nicht überführt: 2 Punkte für den Täter.<br>Geheime Mission geschafft: 1 Punkt.</dd></div></dl></section>
+  <button class="haupt" data-a="partie" data-v="1">Nächster Fall</button>`;
+ const k=karte(`<p class="leise">Deine Rolle</p><h2>${g.rollen[i][0]}</h2><p>${g.rollen[i][1]}</p>
+  <p>${T?`<b class="rot">Du bist der Täter!</b> Alle drei Spuren werden auf dich passen. Du darfst lügen, dass sich die Balken biegen.`:`<b>Du bist unschuldig.</b> Du musst bei allem auf dieser Karte ehrlich sein.`}</p>
+  <dl><div><dt>Das stimmt über dich</dt><dd>${g.kat.map(x=>SPUREN[x].ich(g.hat[i][x])).join("<br>")}</dd></div>
+  <div><dt>Das hast du gesehen</dt><dd>${beob(g.sah[i][0])}${st>=3?`<br><b>Neu:</b> ${beob(g.sah[i][1])}`:""}</dd></div>
+  <div><dt>Deine geheime Mission</dt><dd>${g.miss[i]}</dd></div></dl>`);
+ let h="";
+ for(let s=1;s<=Math.min(st,3);s++){
+  const x=g.kat[s-1],v=g.hat[g.taeter][x],neu=s===st;
+  h+=`<section class="hinweis ${neu?"":"alt"}"><h3>Spur ${s}</h3><p>${SPUREN[x].spur(v)}</p>${neu?`<p><strong>${SPUREN[x].frage(v)}</strong> Auf drei heben alle die Hand, auf die es zutrifft. Nur der Täter darf lügen.</p>
+  <p><strong>Verhör: ${esc(N[g.dran[s-1]])}.</strong> ${g.fragen[s-1]}</p>${s===3?"<p>Auf eurer geheimen Karte steht eine <strong>neue Beobachtung</strong>.</p>":""}`:""}</section>`;
+ }
+ const fall=`<section><h2>${g.fall[0]}</h2><p>${g.fall[1]}</p></section>`;
+ if(st===0)return fall+k+`<p>Lest eure Karte und stellt euch dann reihum mit eurer Rolle vor.</p>`+weiter("Spur 1 aufdecken")+vRegeln();
+ if(st<3)return h+k+`<p class="leise">Diskutiert, beschuldigt, verratet, was ihr gesehen habt. Dann geht es gemeinsam weiter.</p>`+weiter(`Spur ${st+1} aufdecken`);
+ if(st===3)return h+k+weiter("Zur Abstimmung");
+ return `<section><h2>Wer war's?</h2><p>Jeder darf noch einen Satz zur Verteidigung sagen. Dann zeigen auf drei alle gleichzeitig auf eine Person.</p><p>Wer die meisten Finger abbekommt, wird verhaftet. Bei Gleichstand entkommt der Täter.</p></section>`+h+k+weiter("Auflösung zeigen",true);
+}
+function vRegeln(){return `<details><summary>So geht's</summary><ol><li>Einer von euch ist der Täter. Das Handy hat ihn ausgelost.</li><li>Es gibt drei Spuren. Jede passt auf mehrere Leute, aber nur auf den Täter passen alle drei.</li><li>Unschuldige sagen die Wahrheit. Der Täter darf lügen, auch über seine Beobachtungen.</li><li>Wer etwas gesehen hat, kann Lügen auffliegen lassen. Dann steht Aussage gegen Aussage.</li><li>Zum Schluss stimmt ihr ab.</li></ol><p>Tippt immer gemeinsam weiter. Handy leer? Dann teilt euch zu zweit eins und wechselt unten den Namen.</p></details>`}
+
+function vSchwindel(){
+ const g=schwindel(runde.c,runde.n,z.s),i=z.ich,N=runde.n;
+ if(z.ss>0)return `<section class="papier"><p class="leise">Geschwindelt hat</p><p class="wort">${esc(N[g.wer])}</p><p>Das Wort war <b>${g.wort[1]}</b>.</p></section><button class="haupt" data-a="partie" data-v="1">Nächstes Wort</button>`;
+ return karte(i===g.wer?`<p class="leise">Thema: ${g.wort[0]}</p><p class="wort">Du bist der Schwindler!</p><p>Alle anderen kennen ein geheimes Wort. Tu so, als wüsstest du es auch.</p>`
+  :`<p class="leise">Thema: ${g.wort[0]}</p><p class="wort">${g.wort[1]}</p><p>Einer kennt das Wort nicht. Gib Hinweise, die nicht zu viel verraten.</p>`)
+ +`<section><ol><li><strong>${esc(N[g.start])}</strong> fängt an. Reihum sagt jeder <strong>ein einziges Wort</strong>, das dazu passt.</li><li>Macht zwei Runden.</li><li>Auf drei zeigen alle auf den Schwindler.</li><li>Erwischt? Dann darf er noch raten. Errät er das Wort, gewinnt er trotzdem.</li></ol></section>`
+ +weiter("Auflösung zeigen",true);
+}
+/* ---------- Bedienung ---------- */
+async function teilen(){
+ const url=location.href;
+ try{
+  if(navigator.share){await navigator.share({title:"Wer war's?",text:"Unser Weihnachtskrimi: Link öffnen und auf deinen Namen tippen.",url});return}
+  await navigator.clipboard.writeText(url);meldung="Link kopiert.";
+ }catch(e){if(e.name==="AbortError")return;meldung="Teilen klappt hier nicht. Kopiere bitte die Adresse oben aus dem Browser."}
+ zeichne();
+}
+const A={
+ plus(){entwurf.push("")},
+ weg(v){entwurf.splice(+v,1)},
+ ich(v){z.ich=+v;offen=false},
+ wechsel(){z.ich=null;offen=false},
+ spiel(v){z.spiel=v;offen=sicher=false},
+ partie(v){const k=z.spiel==="krimi"?"k":"s";z[k]=Math.max(1,z[k]+ +v);z[k==="k"?"ks":"ss"]=0;offen=sicher=false;scrollTo(0,0)},
+ karte(){offen=!offen},
+ sicher(){sicher=true},
+ weiter(){z[z.spiel==="krimi"?"ks":"ss"]++;offen=sicher=false;scrollTo(0,0)},
+ neu(){entwurf=runde.n.slice();setup=true;scrollTo(0,0)}
+};
+app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;
+ meldung="";
+ if(b.dataset.a==="teilen"){teilen();return}
+ A[b.dataset.a](b.dataset.v);
+ if(!setup)speichern();
+ zeichne();
+});
+app.addEventListener("input",e=>{if(e.target.dataset.i)entwurf[+e.target.dataset.i]=e.target.value});
+app.addEventListener("submit",e=>{
+ e.preventDefault();
+ const n=entwurf.map(x=>x.trim()).filter(Boolean);
+ if(n.length<4)meldung="Ihr braucht mindestens 4 Namen.";
+ else if(new Set(n.map(x=>x.toLowerCase())).size<n.length)meldung="Zwei Namen sind gleich. Gib einem davon einen Spitznamen.";
+ else{const c=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join("");location.hash="g="+packe({c,n});scrollTo(0,0);return}
+ zeichne();
+});
+addEventListener("hashchange",laden);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&offen){offen=false;zeichne()}});
+laden();
+</script>
+</body>
+</html>
