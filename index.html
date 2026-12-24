@@ -24,6 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 button.haupt{background:var(--gold);color:#2b2108;border-color:var(--gold);width:100%}
 button.text{background:none;border:0;color:#cfe0d7;text-decoration:underline;text-underline-offset:3px;padding:8px;min-height:44px}
 input{font:17px system-ui,-apple-system,sans-serif;width:100%;min-width:0;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--linie);background:#0d2922;color:var(--hell)}
+input[type=checkbox]{flex:none;width:30px;min-height:30px;height:30px;margin:10px 2px;accent-color:var(--gold)}
 .zeile{display:flex;gap:8px}.zeile button{flex:none;width:50px;padding:0}
 .papier{background:var(--papier);color:var(--tinte);border-radius:6px;padding:20px 18px;overflow-wrap:anywhere}
 .papier .leise{color:var(--leise)}
@@ -171,8 +172,17 @@ const merke=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- Oberfläche ---------- */
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let runde=null,z=null,offen=false,sicher=false,entwurf=["","","",""],setup=false,meldung="";
+let runde=null,z=null,offen=false,sicher=false,entwurf=ausNamen([]),setup=false,frisch=false,meldung="";
 
+/* Namen bleiben gemerkt, auch wenn jemand gerade nicht mitspielt. */
+function ausNamen(n){
+ const alt=(lies("wk-leute")||[]).filter(p=>p&&typeof p.n==="string"&&!n.includes(p.n)).map(p=>({n:p.n,an:n.length?false:p.an!==false}));
+ const l=n.map(x=>({n:x,an:true})).concat(alt).slice(0,8);
+ while(l.length<4)l.push({n:"",an:true});
+ return l;
+}
+const dabei=()=>entwurf.filter(p=>p.an&&p.n.trim()).length;
+const zahl=()=>dabei()+(dabei()===1?" spielt mit":" spielen mit");
 function laden(){
  const m=location.hash.match(/^#g=([\w-]+)/);
  runde=m?entpacke(m[1]):null;offen=sicher=false;meldung=m&&!runde?"Der Link ist unvollständig. Bitte noch mal aus der Nachricht öffnen.":"";
@@ -186,16 +196,18 @@ function zeichne(){app.innerHTML=setup?vStart():z.ich===null?vName():vSpiel()}
 function vStart(){return `
  <h1>Wer war's?</h1><p>Der Weihnachtskrimi für 4 bis 8 Leute. Jeder spielt auf dem eigenen Handy.</p>
  <form class="stapel" id="form"><h3>Wer spielt mit?</h3>
- ${entwurf.map((n,i)=>`<div class="zeile"><input data-i="${i}" value="${esc(n)}" maxlength="14" autocomplete="off" aria-label="Name ${i+1}" placeholder="Name ${i+1}">${entwurf.length>4?`<button type="button" data-a="weg" data-v="${i}" aria-label="Name ${i+1} entfernen">✕</button>`:""}</div>`).join("")}
+ <p class="leise" style="margin:0">Haken weg heißt: setzt diese Runde aus.</p>
+ ${entwurf.map((p,i)=>`<div class="zeile"><input type="checkbox" data-h="${i}" ${p.an?"checked":""} aria-label="${esc(p.n||"Name "+(i+1))} spielt mit"><input data-i="${i}" value="${esc(p.n)}" maxlength="14" autocomplete="off" aria-label="Name ${i+1}" placeholder="Name ${i+1}">${entwurf.length>4?`<button type="button" data-a="weg" data-v="${i}" aria-label="Name ${i+1} entfernen">✕</button>`:""}</div>`).join("")}
  ${entwurf.length<8?`<button type="button" data-a="plus">Noch jemand</button>`:""}
+ <p style="margin:0" aria-live="polite"><strong id="zahl">${zahl()}</strong></p>
  <p class="fehler" role="alert">${esc(meldung)}</p>
  <button class="haupt">Runde erstellen</button></form>
  <p class="leise">Die Namen stehen nur in eurem Link. Sie werden nirgends hochgeladen.</p>`}
 
 function vName(){return `
- <h2>Wer bist du?</h2><p>Tippe auf deinen eigenen Namen. Schummeln gibt schlechte Geschenke.</p>
+ ${frisch?`<h2>Die Runde steht</h2><p>Schick den Link jetzt an alle. Alte Links gelten für diese Runde nicht mehr.</p><button class="haupt" data-a="teilen">Link an alle schicken</button><p>&nbsp;</p>`:""}<h2>Wer bist du?</h2><p>Tippe auf deinen eigenen Namen. Schummeln gibt schlechte Geschenke.</p>
  <div class="namen stapel">${runde.n.map((n,i)=>`<button data-a="ich" data-v="${i}">${esc(n)}</button>`).join("")}</div>
- <div class="fuss"><button class="text" data-a="teilen">Link an alle schicken</button><button class="text" data-a="neu">Namen ändern</button></div>
+ <div class="fuss"><button class="text" data-a="teilen">Link an alle schicken</button><button class="text" data-a="neu">Wer spielt mit?</button></div>
  <p class="fehler" role="status">${esc(meldung)}</p>`}
 
 function vSpiel(){
@@ -204,7 +216,7 @@ function vSpiel(){
  <div class="stapel"><div class="partie"><button data-a="partie" data-v="-1" aria-label="Vorige Partie" ${(kr?z.k:z.s)<2?"disabled":""}>−</button><div><strong>Partie ${kr?z.k:z.s}</strong><span>Muss bei allen gleich sein</span></div><button data-a="partie" data-v="1" aria-label="Nächste Partie">+</button></div>
  ${kr?vKrimi():vSchwindel()}</div>
  <p class="fehler" role="status">${esc(meldung)}</p>
- <div class="fuss"><button class="text" data-a="wechsel">Ich bin nicht ${esc(runde.n[z.ich])}</button><button class="text" data-a="teilen">Link teilen</button><button class="text" data-a="neu">Namen ändern</button></div>`}
+ <div class="fuss"><button class="text" data-a="wechsel">Ich bin nicht ${esc(runde.n[z.ich])}</button><button class="text" data-a="teilen">Link teilen</button><button class="text" data-a="neu">Wer spielt mit?</button></div>`}
 
 function karte(inhalt){return offen
  ?`<section class="papier">${inhalt}<p><button data-a="karte" style="width:100%">Karte verdecken</button></p></section>`
@@ -237,7 +249,7 @@ function vKrimi(){
  if(st===3)return h+k+weiter("Zur Abstimmung");
  return `<section><h2>Wer war's?</h2><p>Jeder darf noch einen Satz zur Verteidigung sagen. Dann zeigen auf drei alle gleichzeitig auf eine Person.</p><p>Wer die meisten Finger abbekommt, wird verhaftet. Bei Gleichstand entkommt der Täter.</p></section>`+h+k+weiter("Auflösung zeigen",true);
 }
-function vRegeln(){return `<details><summary>So geht's</summary><ol><li>Einer von euch ist der Täter. Das Handy hat ihn ausgelost.</li><li>Es gibt drei Spuren. Jede passt auf mehrere Leute, aber nur auf den Täter passen alle drei.</li><li>Unschuldige sagen die Wahrheit. Der Täter darf lügen, auch über seine Beobachtungen.</li><li>Wer etwas gesehen hat, kann Lügen auffliegen lassen. Dann steht Aussage gegen Aussage.</li><li>Zum Schluss stimmt ihr ab.</li></ol><p>Tippt immer gemeinsam weiter. Handy leer? Dann teilt euch zu zweit eins und wechselt unten den Namen.</p></details>`}
+function vRegeln(){return `<details><summary>So geht's</summary><ol><li>Einer von euch ist der Täter. Das Handy hat ihn ausgelost.</li><li>Es gibt drei Spuren. Jede passt auf mehrere Leute, aber nur auf den Täter passen alle drei.</li><li>Unschuldige sagen die Wahrheit. Der Täter darf lügen, auch über seine Beobachtungen.</li><li>Wer etwas gesehen hat, kann Lügen auffliegen lassen. Dann steht Aussage gegen Aussage.</li><li>Zum Schluss stimmt ihr ab.</li></ol><p>Tippt immer gemeinsam weiter. Handy leer? Dann teilt euch zu zweit eins und wechselt unten den Namen.</p><p>Muss jemand gehen? Einer tippt unten auf „Wer spielt mit?“, nimmt den Haken weg und schickt den neuen Link herum.</p></details>`}
 
 function vSchwindel(){
  const g=schwindel(runde.c,runde.n,z.s),i=z.ich,N=runde.n;
@@ -257,16 +269,16 @@ async function teilen(){
  zeichne();
 }
 const A={
- plus(){entwurf.push("")},
+ plus(){entwurf.push({n:"",an:true})},
  weg(v){entwurf.splice(+v,1)},
- ich(v){z.ich=+v;offen=false},
+ ich(v){z.ich=+v;frisch=false;offen=false},
  wechsel(){z.ich=null;offen=false},
  spiel(v){z.spiel=v;offen=sicher=false},
  partie(v){const k=z.spiel==="krimi"?"k":"s";z[k]=Math.max(1,z[k]+ +v);z[k==="k"?"ks":"ss"]=0;offen=sicher=false;scrollTo(0,0)},
  karte(){offen=!offen},
  sicher(){sicher=true},
  weiter(){z[z.spiel==="krimi"?"ks":"ss"]++;offen=sicher=false;scrollTo(0,0)},
- neu(){entwurf=runde.n.slice();setup=true;scrollTo(0,0)}
+ neu(){entwurf=ausNamen(runde.n);setup=true;scrollTo(0,0)}
 };
 app.addEventListener("click",e=>{
  const b=e.target.closest("[data-a]");if(!b)return;
@@ -276,13 +288,18 @@ app.addEventListener("click",e=>{
  if(!setup)speichern();
  zeichne();
 });
-app.addEventListener("input",e=>{if(e.target.dataset.i)entwurf[+e.target.dataset.i]=e.target.value});
+app.addEventListener("input",e=>{
+ const d=e.target.dataset;
+ if(d.i)entwurf[+d.i].n=e.target.value;
+ if(d.h)entwurf[+d.h].an=e.target.checked;
+ const x=document.getElementById("zahl");if(x)x.textContent=zahl();
+});
 app.addEventListener("submit",e=>{
  e.preventDefault();
- const n=entwurf.map(x=>x.trim()).filter(Boolean);
- if(n.length<4)meldung="Ihr braucht mindestens 4 Namen.";
+ const n=entwurf.filter(p=>p.an).map(p=>p.n.trim()).filter(Boolean);
+ if(n.length<4)meldung="Es müssen mindestens 4 Leute mitspielen.";
  else if(new Set(n.map(x=>x.toLowerCase())).size<n.length)meldung="Zwei Namen sind gleich. Gib einem davon einen Spitznamen.";
- else{const c=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join("");location.hash="g="+packe({c,n});scrollTo(0,0);return}
+ else{merke("wk-leute",entwurf.map(p=>({n:p.n.trim(),an:p.an})).filter(p=>p.n));frisch=true;const c=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join("");location.hash="g="+packe({c,n});scrollTo(0,0);return}
  zeichne();
 });
 addEventListener("hashchange",laden);
