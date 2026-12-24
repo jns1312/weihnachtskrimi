@@ -65,6 +65,13 @@ const FAELLE=[
  ["Der Baum steht kopf","Der Christbaum hängt verkehrt herum an der Decke. Niemand will etwas gehört haben.","So nadelt er nach oben. Das war wirklich der ganze Plan."],
  ["Wer hat das Festessen auf Zero umgestellt?","Zero-Gans, Zero-Klöße, Zero-Soße. Auf dem Teller liegt: nichts. Daneben steht eine angebrochene Dose Proteinpulver.","Es war ein Trainingsplan fürs Christkind. Es soll dieses Jahr alle Geschenke in einem Gang tragen."],
  ["Die Wickeltasche ist verschwunden","Windeln, Schnuller, Ersatzstrampler: alles weg. Zum ersten Mal hat wirklich jemand an alles gedacht, und dann das.","Die Tasche war so perfekt gepackt, dass sie ins Museum sollte."],
+ ["Die Gurke des Grauens","Im Christbaum hängt eine echte Gewürzgurke. Sie tropft seit Stunden auf die Geschenke.","Wer die Gurke findet, bekommt ein Extra-Geschenk. Also wurde sie einfach selbst aufgehängt und selbst gefunden.","In den USA gilt die Weihnachtsgurke am Baum als deutscher Brauch. In einer Umfrage von 2016 hatten 91 Prozent der Deutschen noch nie davon gehört."],
+ ["Hähncheneimer statt Festessen","Das Festessen ist weg. Auf dem Tisch steht ein Eimer frittiertes Hähnchen mit Schleife. Es fehlen schon drei Keulen.","Der Eimer war seit Wochen heimlich vorbestellt. Das Festessen liegt noch im Kofferraum.","In Japan essen viele Leute an Weihnachten bei KFC. Das geht auf eine Werbekampagne von 1974 zurück."],
+ ["Der Baumstamm hat gemacht","Im Wohnzimmer liegt ein grinsender Holzklotz unter einer Decke. Darunter: lauter kleine Geschenke. Niemand will ihn gefüttert haben.","Der Klotz bekam seit Tagen heimlich Kekse. Es sollte ein Fahrrad herauskommen.","In Katalonien füttern Kinder im Dezember einen Holzklotz. An Weihnachten hauen sie mit Stöcken darauf, damit er Geschenke „kackt“."],
+ ["Mit Rollschuhen durchs Buffet","Quer durch den Nachtisch ziehen sich acht kleine Rollspuren. Der Pudding hat keine Chance gehabt.","Es sollte eine elegante Pirouette werden. Die Bremse war leider Dekoration.","In Caracas fahren viele Menschen auf Rollschuhen zur Weihnachtsmesse."],
+ ["Der fliegende Schuh","Ein Schuh ist quer durchs Zimmer geflogen und mitten in der Soße gelandet. Größe und Geruch werden noch untersucht.","Es ging um die große Liebe. Getroffen wurde nur der Rotkohl.","In Tschechien werfen Frauen an Weihnachten einen Schuh über die Schulter. Er soll verraten, ob bald eine Hochzeit ansteht."],
+ ["Der Burger-Baum ist weg","Der schönste Papierbaum der Stadt ist verschwunden, verziert mit Burgern und Pommes. Am Tatort liegt ein 20-Euro-Schein.","Es war Liebe auf den ersten Blick. Und ein bisschen Hunger.","Das ist wirklich passiert: Laut Polizei legte ein Unbekannter in Kaiserslautern 20 Euro hin und ging mit so einem Deko-Baum davon."],
+ ["Notruf wegen falscher Geschenke","Jemand hat die Polizei gerufen, weil auf dem Wunschzettel etwas völlig anderes stand. Der Streifenwagen parkt im Vorgarten.","Bestellt war ein Pony. Bekommen hat die Person einen Pullover mit Pony.","Das gab es echt: Ein Neunjähriger rief die Polizei, weil seine Geschenke nicht zum Wunschzettel passten."],
  ["Die Krippe wurde entführt","Alle Krippenfiguren sind weg. Der Esel hat eine Lösegeldforderung hinterlassen: drei Dominosteine.","Die Figuren wurden für ein Fußballturnier gebraucht. Ochs und Esel stehen im Finale."]
 ];
 const ROLLEN=[
@@ -79,6 +86,10 @@ const ROLLEN=[
  ["Wahrsager mit Glühbirne statt Kugel","Du behauptest bei allem: „Das habe ich kommen sehen.“"],
  ["Anwalt des Grinch","Du rufst regelmäßig: „Einspruch!“"],
  ["Star der Blockflöten-Szene","Du summst dramatisch, wenn jemand beschuldigt wird."],
+ ["Pressesprecher des Christkinds","Du sagst bei heiklen Fragen: „Kein Kommentar.“"],
+ ["Streamer mit genau einem Zuschauer","Du bedankst dich ständig für Likes und Abos."],
+ ["Regisseur eines sehr schlechten Weihnachtsfilms","Du rufst „Cut!“, wenn dir eine Szene nicht gefällt."],
+ ["Letzter lebender Gurkenflüsterer","Du sprichst sehr leise und sehr ernst über Gemüse."],
  ["Fitness-Coach der Rentiere","Du lobst alle für ihre Leistung und empfiehlst zu allem mehr Protein."],
  ["Coolste Socke am Nordpol","Dich bringt nichts aus der Ruhe. Du nickst nur langsam."],
  ["Geprüfter Fachwirt für Schlittenverkehr","Du sagst oft: „Das kommt in der Prüfung dran.“"],
@@ -86,6 +97,9 @@ const ROLLEN=[
  ["Kontrolleur vom Plätzchen-TÜV","Du bewertest alles mit Schulnoten."]
 ];
 const MISSIONEN=[
+ "Bring zwei Leute dazu, gleichzeitig zu klatschen.","Bring jemanden dazu, dir sein Handy zu zeigen.","Kratz dich so lange am Kopf, bis jemand etwas sagt.",
+ "Bring jemanden dazu, dir ein High Five zu geben.","Behaupte etwas Unsinniges, das dir jemand glaubt.","Bring jemanden dazu, ein Tier nachzumachen.",
+ "Nenn jemanden dreimal beim falschen Namen.","Bring jemanden dazu, unter den Tisch zu schauen.",
  "Bring jemanden dazu, „Genau!“ zu sagen.", "Bring jemanden dazu, „Marzipan“ zu sagen.","Bring jemanden dazu, aufzustehen.","Stoße mit drei verschiedenen Leuten an.",
  "Bring jemanden dazu, ein Weihnachtslied zu summen.","Bau das Wort „Pinguin“ unauffällig in einen Satz ein.",
  "Bring jemanden dazu, dir etwas zu essen oder zu trinken zu reichen.","Mach jemandem ein völlig übertriebenes Kompliment.",
@@ -93,6 +107,9 @@ const MISSIONEN=[
  "Zwinkere jemandem zu, ohne dass jemand nachfragt.","Bau das Wort „Gurkenwasser“ unauffällig in einen Satz ein."
 ];
 const VERHOER=[
+ "Erkläre dein Alibi in Zeitlupe.","Sprich deine Verteidigung wie ein Fußballkommentator.","Du hast 10 Sekunden: Nenne drei Dinge, die verdächtiger sind als du.",
+ "Wie würde die Schlagzeile über dich lauten?","Mach das Geräusch, das der Täter bei der Flucht gemacht hat.","Welche drei Emojis beschreiben deine Schuld oder Unschuld?",
+ "Gib der Polizei einen völlig nutzlosen Tipp.","Zeig dein bestes Unschuldsgesicht. Die anderen vergeben Noten.",
  "Was hast du als Erstes gedacht, als du den Tatort gesehen hast?","Warum schaust du so? Erkläre deinen Gesichtsausdruck.",
  "Mach vor, wie du heute durch die Wohnung geschlichen bist.","Welches Tier könnte dein Alibi bestätigen, und was würde es sagen?",
  "Wem hier traust du am wenigsten, und warum?","Beschreibe deinen Tag in genau fünf Wörtern.",
@@ -102,13 +119,13 @@ const VERHOER=[
  "Halte ein kurzes Plädoyer für die Person rechts von dir."
 ];
 const SPUREN={
- ort:{werte:["in der Küche","im Keller","auf dem Balkon","in der Badewanne","hinter dem Christbaum","in der Garage","unter dem Esstisch"],
+ ort:{werte:["in der Küche","im Keller","auf dem Balkon","in der Badewanne","hinter dem Christbaum","in der Garage","auf dem Dachboden","im Kleiderschrank","unter dem Esstisch"],
   ich:v=>`Zur Tatzeit warst du ${v}.`,sah:(n,v)=>`${n} war zur Tatzeit ${v}.`,
   spur:v=>`Fußspuren verraten: Die gesuchte Person war zur Tatzeit ${v}.`,frage:v=>`Wer war ${v}?`},
- fleck:{werte:["Proteinpulver","Glitzer","Puderzucker","Bratensoße","Kerzenwachs","Tannenharz","Schokolade","Babybrei"],
+ fleck:{werte:["Proteinpulver","Glitzer","Puderzucker","Bratensoße","Kerzenwachs","Tannenharz","Schokolade","Babybrei","Gurkenwasser","Ketchup"],
   ich:v=>`An deinen Händen klebt ${v}.`,sah:(n,v)=>`An den Händen von ${n} klebte ${v}.`,
   spur:v=>`Am Tatort klebt überall ${v}.`,frage:v=>`An wessen Händen klebt ${v}?`},
- kleid:{werte:["eine Bommelmütze","einen Rentierpulli","Elfenschuhe","einen Lametta-Schal","einen Bademantel","Skihandschuhe","eine Taucherbrille"],
+ kleid:{werte:["eine Bommelmütze","einen Rentierpulli","Elfenschuhe","einen Lametta-Schal","einen Bademantel","Skihandschuhe","eine Taucherbrille","Rollschuhe","ein Geweih"],
   ich:v=>`Du trägst ${v}.`,sah:(n,v)=>`${n} trug ${v}.`,
   spur:v=>`Der Nachbar hat eine verdächtige Gestalt gesehen. Sie trug ${v}.`,frage:v=>`Wer trägt ${v}?`}
 };
@@ -118,6 +135,11 @@ const WOERTER=[
  ["Tier","Pinguin"],["Tier","Giraffe"],["Tier","Faultier"],["Tier","Igel"],["Tier","Wal"],["Tier","Papagei"],["Tier","Waschbär"],["Tier","Känguru"],
  ["Ort","Flughafen"],["Ort","Freibad"],["Ort","Zahnarztpraxis"],["Ort","Kino"],["Ort","Supermarkt"],["Ort","Fitnessstudio"],["Ort","Campingplatz"],["Ort","Freizeitpark"],
  ["Gegenstand","Regenschirm"],["Gegenstand","Staubsauger"],["Gegenstand","Fernbedienung"],["Gegenstand","Klobürste"],["Gegenstand","Luftmatratze"],["Gegenstand","Wecker"],["Gegenstand","Trampolin"],["Gegenstand","Zahnbürste"],
+ ["Handy und Gaming","Controller"],["Handy und Gaming","Minecraft"],["Handy und Gaming","Selfie"],["Handy und Gaming","Emoji"],["Handy und Gaming","Ladekabel"],["Handy und Gaming","WLAN"],["Handy und Gaming","Sprachnachricht"],["Handy und Gaming","Kopfhörer"],
+ ["Schule","Spickzettel"],["Schule","Klassenfahrt"],["Schule","Sportunterricht"],["Schule","Pausenbrot"],["Schule","Zeugnis"],["Schule","Schulbus"],
+ ["Film und Figuren","Der Grinch"],["Film und Figuren","Kevin allein zu Haus"],["Film und Figuren","Harry Potter"],["Film und Figuren","Shrek"],["Film und Figuren","Super Mario"],["Film und Figuren","SpongeBob"],
+ ["Peinlich","Schluckauf"],["Peinlich","Offener Hosenstall"],["Peinlich","Mundgeruch"],["Peinlich","Loch in der Socke"],["Peinlich","Karaoke"],["Peinlich","Schnarchen"],
+ ["Weihnachtsbrauch","Weihnachtsgurke"],["Weihnachtsbrauch","Krampus"],["Weihnachtsbrauch","Schrottwichteln"],["Weihnachtsbrauch","Mistelzweig"],
  ["Beruf","Feuerwehr"],["Beruf","Friseur"],["Beruf","Pilot"],["Beruf","Zauberer"],["Beruf","Lehrer"],["Beruf","Bademeister"],["Beruf","Koch"],["Beruf","Schiedsrichter"]
 ];
 /* ---------- Zufall: gleicher Code ergibt auf jedem Handy dasselbe ---------- */
@@ -228,7 +250,7 @@ function weiter(text,warn){return warn&&sicher
 function vKrimi(){
  const g=krimi(runde.c,runde.n,z.k),i=z.ich,st=z.ks,T=i===g.taeter,N=runde.n;
  const beob=o=>esc(SPUREN[o.k].sah(N[o.wen],g.hat[o.wen][o.k]));
- if(st>4)return `<section class="papier"><p class="leise">Schuldig im Sinne der Anklage</p><p class="wort">${esc(N[g.taeter])}</p><p>${g.fall[2]}</p>
+ if(st>4)return `<section class="papier"><p class="leise">Schuldig im Sinne der Anklage</p><p class="wort">${esc(N[g.taeter])}</p><p>${g.fall[2]}</p>${g.fall[3]?`<p class="leise"><b>Echt wahr:</b> ${g.fall[3]}</p>`:""}
   <dl><div><dt>Verräterische Spuren</dt><dd>${g.kat.map(k=>esc(SPUREN[k].sah(N[g.taeter],g.hat[g.taeter][k]))).join("<br>")}</dd></div>
   <div><dt>Punkte</dt><dd>Richtig gezeigt: 1 Punkt.<br>Täter nicht überführt: 2 Punkte für den Täter.<br>Geheime Mission geschafft: 1 Punkt.</dd></div></dl></section>
   <button class="haupt" data-a="partie" data-v="1">Nächster Fall</button>`;
